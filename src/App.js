@@ -32,71 +32,82 @@ function App() {
   const [modeSort, setModeSort] = useState('All');
 
   const handleSubmit = (task) => {
+    console.log("Nueva tarea agregada:", task);
+    console.info("Cantidad de tareas antes de agregar:", listTasks.length);
+
     setListTasks([
         ...listTasks,
         {
             ...task,
         }
     ]);
-  }
+}
 
   const handleDelete = (_id) => {
-    setListTasks(
-        listTasks.filter( t => t._id !==  _id)
-    )
+    console.log("Eliminando tarea con ID:", _id);
 
-  }
+    const existe = listTasks.find(t => t._id === _id);
 
-  const handleCheck = (task) => {
+    if (!existe) {
+        console.error("No se encontró la tarea para eliminar");
+        return;
+    }
+
     setListTasks(
-        listTasks.map( t => {
+        listTasks.filter(t => t._id !== _id)
+    );
+}
+ const handleCheck = (task) => {
+    console.info("Cambiando estado de la tarea:", task.title);
+
+    setListTasks(
+        listTasks.map(t => {
             if (t._id === task._id) {
-                let checkedTask = {
+                return {
                     ...task,
                     status: !task.status,
-                }
-                return checkedTask;
+                };
             } else {
                 return t;
             }
         })
     );
-  }
+}
 
-  const handleEdit = (task) => {
+ const handleEdit = (task) => {
+    console.log("Editando tarea:", task);
+
     setListTasks(
-        listTasks.map( t => {
-            if ( t._id === task._id) {
+        listTasks.map(t => {
+            if (t._id === task._id) {
                 return task;
             } else {
                 return t;
             }
         })
-    )
-  }
+    );
+}
 
   const handleSortList = (mode) => {
     setModeSort(mode);
   }
 
   useEffect(() => {
-    if( modeSort === 'All') {
-        setShowListTasks(
-            listTasks
-        )
-    } else if ( modeSort === 'Incomplete') {
-        let sortedListTasks = listTasks.filter( t =>  !t.status  );
-        setShowListTasks(
-            sortedListTasks
-        )
-    } else {
-        let sortedListTasks = listTasks.filter( t => t.status  );
-        setShowListTasks(
-            sortedListTasks
-        )
-    }
-  },[listTasks, modeSort])
+    console.info("Modo de filtro actual:", modeSort);
 
+    if (modeSort === 'All') {
+        setShowListTasks(listTasks);
+    } else if (modeSort === 'Incomplete') {
+        let sortedListTasks = listTasks.filter(t => !t.status);
+        setShowListTasks(sortedListTasks);
+    } else {
+        let sortedListTasks = listTasks.filter(t => t.status);
+        setShowListTasks(sortedListTasks);
+    }
+
+    console.log("Total de tareas mostradas:", listTasks.length);
+
+}, [listTasks, modeSort]);
 
   return (
     <div className="flex flex-col items-center w-full h-full bg-white my-10 gap-6">
